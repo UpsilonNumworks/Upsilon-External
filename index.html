@@ -84,10 +84,47 @@ Copyright (C) 2019 Damien Nicolet
             </div>
           </div>
 
-          <button class="btn btn-primary btn-lg btn-block" ng-click="upload()">{{ installText | translate }}</button>
+          <button class="btn btn-primary btn-lg btn-block" ng-click="upload()" ng-disabled="reading || (canKeepInstalled() && !hasChanges())">{{ installText | translate }}</button>
         </div>
 
         <div class="col-md-8 order-md-1">
+          <h4 class="mb-3" translate="INSTALLED"></h4>
+          <div class="card p-3 mb-3">
+            <div ng-if="installed">
+              <p ng-if="installed.files.length == 0 && !installed.damaged" translate="NOTHING_INSTALLED"></p>
+              <ul class="list-group mb-3" ng-if="installed.files.length > 0">
+                <li class="list-group-item d-flex justify-content-between" ng-repeat="file in installed.files track by $index">
+                  <span class="my-auto">
+                    {{file.name}}
+                    <span class="badge badge-secondary" ng-if="file.executable" translate="APPLICATION"></span>
+                    <span class="badge badge-danger" ng-if="canKeepInstalled() && installedAction(file) == 'REMOVE'" translate="WILL_BE_REMOVED"></span>
+                    <span class="badge badge-warning" ng-if="canKeepInstalled() && installedAction(file) == 'REPLACE'" translate="WILL_BE_REPLACED"></span>
+                  </span>
+                  <span>
+                    <span class="text-muted mr-2">{{file.size / 1024 | number:1}} KiB</span>
+                    <button class="btn btn-primary btn-sm" ng-if="canKeepInstalled()" ng-click="file.removed = !file.removed" ng-disabled="reading">{{ (file.removed ? 'KEEP' : 'REMOVE') | translate }}</button>
+                  </span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                  <span translate="SPACE_USED"></span>
+                  <strong>{{installed.size / 1024 | number:1}} KiB</strong>
+                </li>
+              </ul>
+              <div class="alert alert-warning" ng-if="installed.damaged" translate="INSTALLED_DAMAGED"></div>
+              <p class="text-muted" ng-if="canKeepInstalled() && installed.files.length > 0" translate="INSTALLED_HINT"></p>
+            </div>
+            <div class="alert alert-danger" ng-if="readError">{{readError}}</div>
+            <div ng-if="reading" class="mb-3">
+              <p class="mb-1" translate="READING"></p>
+              <div class="progress">
+                <div class="progress-bar" role="progressbar" style="transition: none;" ng-style="{width: readProgress + '%'}"></div>
+              </div>
+            </div>
+            <div>
+              <button class="btn btn-primary btn-sm" ng-click="fetchInstalled()" ng-disabled="reading">{{ (installed ? 'REFRESH' : 'FETCH_INSTALLED') | translate }}</button>
+              <button class="btn btn-secondary btn-sm" ng-click="downloadBackup()" ng-if="installed.size > 0" ng-disabled="reading" translate="BACKUP"></button>
+            </div>
+          </div>
           <h4 class="mb-3" translate="WALLPAPER"></h4>
           <div class="card p-2 mb-3">
             <div>
